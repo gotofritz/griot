@@ -1,0 +1,37 @@
+name: PR title
+
+# PRs are squash-merged, so the title becomes the commit subject on main.
+# Commit-message hooks never see it, so this checks it against Conventional
+# Commits, again whenever the title is edited. It checks the format only: the
+# lower case and the issue number in AGENTS.md are still up to you.
+#
+# Adapted from nutrisho-django-prototype. That one runs commitizen from its
+# server/ project; this repository has no Python project, so commitizen is
+# fetched with uvx, pinned to the version nutrisho locks.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # No checkout: the title is the only input, and it comes in through env.
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+
+      # The title comes in through env, never spliced into the script.
+      - name: Check the title with commitizen
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: uvx --from "commitizen==4.20.1" cz check --message "$PR_TITLE"
