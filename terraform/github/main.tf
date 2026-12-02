@@ -5,7 +5,7 @@ module "griot" {
   source = "./modules/repository"
 
   name        = "griot"
-  description = "A prototype app that listens to cmux signals and turns them into stories"
+  description = "A prototype that records what you do in your terminal and turns it into stories. Built for cmux."
   visibility  = "public"
 
   # As the repository has them today. Neither is used; turn them off when you

@@ -14,13 +14,15 @@
 
 ## What griot is
 
-A prototype Rust CLI that listens to what happens in cmux terminals, asks an
-LLM what you were trying to do, and turns the summaries into blog-post seeds.
+A prototype Rust CLI that records what you type in your terminal (built for
+cmux), asks an LLM what you were trying to do, and turns the summaries into
+blog-post seeds.
 Shell hooks record each command (`griot record`); a scheduled or manual
 `griot summarize` turns bursts of commands into per-phase summaries;
-`griot seed` rolls a phase up into a seed. cmux exposes no event stream, so the
-shell hook is the data source and cmux only supplies identity
-(`CMUX_WORKSPACE_ID`, `CMUX_SURFACE_ID`).
+`griot seed` rolls a phase up into a seed. cmux's event stream reports structure
+and agent activity but never command text, so the shell hook is the data source
+for commands; cmux supplies identity (`CMUX_WORKSPACE_ID`, `CMUX_SURFACE_ID`),
+and only `griot-core::identity` knows that.
 
 ## Repository Layout
 
@@ -63,14 +65,18 @@ Easy to break, and not obvious from any one file:
 
 - **`griot record` runs on every command you type.** It must start fast, must
   never print to the terminal, and must never fail the shell: every error is
-  swallowed and it exits 0. Outside cmux (no `CMUX_WORKSPACE_ID`) it does
-  nothing.
+  swallowed and it exits 0. Outside a known context (for cmux: no
+  `CMUX_WORKSPACE_ID`) it does nothing.
 - **Redact before writing, never after.** A secret that reached the database
   can leak through a summary or an export. `griot-core::redact` runs on the
   command before the `INSERT`; a new pattern gets a test first.
-- **An ignored workspace is never stored.** Not stored and hidden is a
+- **An ignored project is never stored.** Not stored and hidden is a
   different thing from stored and skipped. The check is in `record`, before
   any write.
+- **Only `griot-core::identity` knows about cmux.** Everything else takes a
+  project id (`<source>:<native id>`) and a tab id. Ids carry their source, so a
+  second source cannot collide with cmux's. The optional daemon is the only other
+  code that talks to cmux.
 - **Commands only, no terminal output.** Output is expensive and carries
   secrets.
 - **Phases own summaries.** Events, summaries and seeds belong to a phase, so
