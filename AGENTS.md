@@ -213,7 +213,10 @@ Conventional Commits, same as commit subjects:
 Examples: `feat: redact bearer tokens before storing (#12)`,
 `fix(record): exit 0 when the database is locked`.
 
-PRs are squash-merged, so the title becomes the subject line on `main`.
+PRs are squash-merged, so the title becomes the subject line on `main`. The
+`PR title` workflow (`.github/workflows/pr-title.yml`) runs `cz check` on it,
+which checks the format only: the lower case and the issue number are still up
+to you.
 
 ### Content
 
@@ -283,6 +286,7 @@ for the bundled SQLite.
 
 - Hooks under `.claude/hooks/` (TDD, branch names); their tests run in
   `make test-hooks`
+- CI: the `PR title` workflow checks every PR title against Conventional Commits
 - GitHub settings in `terraform/github/`: squash merges only, a protected
   `main`, no `claude/…` branches
 - All checks must pass before merge
