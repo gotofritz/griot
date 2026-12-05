@@ -57,7 +57,7 @@ jobs:
         run: |
           {
             echo '```'
-            cat "$RUNNER_TEMP/plan.txt" 2>/dev/null
+            cat "$RUNNER_TEMP/plan.txt" 2>/dev/null || echo "(no plan: an earlier step failed)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
