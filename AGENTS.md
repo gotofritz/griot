@@ -287,6 +287,6 @@ for the bundled SQLite.
 - Hooks under `.claude/hooks/` (TDD, branch names); their tests run in
   `make test-hooks`
 - CI: the `PR title` workflow checks every PR title against Conventional Commits
-- GitHub settings in `terraform/github/`: squash merges only, a protected
+- GitHub settings in `terraform/github/`, applied by the `Terraform` workflow on merge to `main`: squash merges only, a protected
   `main`, no `claude/…` branches
 - All checks must pass before merge

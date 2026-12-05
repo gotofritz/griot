@@ -1,0 +1,80 @@
+name: Terraform
+
+# terraform/github/ is the repository's settings on GitHub. A pull request that
+# changes it gets a plan; the merge to main applies it. Nothing else applies it.
+#
+# Setup the workflow needs (terraform/github/README.md has the steps):
+#   secrets   TF_GITHUB_TOKEN  fine-grained token, Administration read/write on
+#                              this repository only
+#             TF_API_TOKEN     HCP Terraform team or user token
+#   variables TF_CLOUD_ORGANIZATION, TF_WORKSPACE (the workspace is in "local"
+#             execution mode)
+on:
+  pull_request:
+    paths: ["terraform/**", ".github/workflows/terraform.yml"]
+  push:
+    branches: [main]
+    paths: ["terraform/**", ".github/workflows/terraform.yml"]
+
+permissions:
+  contents: read
+
+# One run at a time against the state; a newer apply waits, never cancels one.
+concurrency:
+  group: terraform-github
+  cancel-in-progress: false
+
+env:
+  TF_CLOUD_ORGANIZATION: ${{ vars.TF_CLOUD_ORGANIZATION }}
+  TF_WORKSPACE: ${{ vars.TF_WORKSPACE }}
+  GITHUB_TOKEN: ${{ secrets.TF_GITHUB_TOKEN }}
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  plan:
+    # A fork's pull request gets no secrets, so it cannot plan.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: terraform/github
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.14.0"
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false
+      - run: terraform validate
+      - name: Plan
+        run: terraform plan -input=false -no-color | tee "$RUNNER_TEMP/plan.txt"
+      - name: Show the plan in the run summary
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat "$RUNNER_TEMP/plan.txt" 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: terraform/github
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.14.0"
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+      - run: terraform init -input=false
+      - run: terraform apply -input=false -auto-approve
