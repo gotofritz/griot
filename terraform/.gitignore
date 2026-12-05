@@ -1,5 +1,5 @@
-# Provider downloads and state: the state holds the token's view of the
-# repository and stays on the machine that applies it.
+# Provider downloads and local state files. The real state is in HCP Terraform;
+# these only appear if someone runs with a local backend.
 .terraform/
 *.tfstate
 *.tfstate.*

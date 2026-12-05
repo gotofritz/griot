@@ -14,15 +14,31 @@ Copied from `nutrisho-django-prototype`, which keeps the same module.
 
 ## Apply
 
-You need Terraform 1.7 or later, and a token that may change the repository's
-administration. `gh auth token` gives one when `gh` is signed in as the owner.
+CI applies it: a pull request that changes `terraform/` gets a plan in its run
+summary, and the merge to `main` applies it (`.github/workflows/terraform.yml`).
+Nothing applies it from a laptop by default.
+
+### One-time setup
+
+1. **HCP Terraform.** Create an organization and a workspace (CLI-driven) and set
+   its execution mode to **Local**: HCP then only stores the state.
+2. **Repository variables** (Settings, Secrets and variables, Actions):
+   `TF_CLOUD_ORGANIZATION` and `TF_WORKSPACE`.
+3. **Repository secrets:** `TF_API_TOKEN` (an HCP Terraform token) and
+   `TF_GITHUB_TOKEN`, a fine-grained token for this repository with
+   *Administration: read and write*. The built-in `GITHUB_TOKEN` cannot change
+   settings or rulesets. The token expires: put the date in a reminder.
+4. Open a pull request that touches `terraform/`; its plan is the first check
+   that the setup works. The merge applies it.
+
+To plan or apply by hand, with the same state:
 
 ```bash
 cd terraform/github
-export GITHUB_TOKEN=$(gh auth token)
+export GITHUB_TOKEN=$(gh auth token) TF_CLOUD_ORGANIZATION=<org> TF_WORKSPACE=<workspace>
+terraform login
 terraform init
 terraform plan
-terraform apply
 ```
 
 The first plan imports what the repository already has (`imports.tf`) and
@@ -37,8 +53,8 @@ Turning on `main`'s ruleset means nothing, not even the owner, pushes to `main`
 directly afterwards: every change goes through a pull request. That is the
 point, but do it knowingly.
 
-The state stays on the machine that applies it, ignored by git. Move it to a
-remote backend before a second machine applies it.
+The state is in HCP Terraform, never in git. Do not apply from two places at
+once; the workflow serialises its own runs only.
 
 ## What it does not cover yet
 
