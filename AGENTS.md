@@ -40,8 +40,10 @@ Outside the workspace:
 - `shell/` — the shell integration (`bash-preexec.sh`, vendored, and the
   `griot` snippet that `griot init bash` prints)
 - `.claude/`, `.github/`, `AGENTS.md`, `docs/` — repo-wide files, at the root
-- `terraform/github/` — the repository's settings on GitHub: change a setting
-  there, not on GitHub
+- `infra/` — the repository's settings on GitHub: change a setting there, not on
+  GitHub. Only `main.tf` and `imports.tf` are this repository's own; the rest,
+  and `.github/workflows/terraform.yml`, is the `github/settings` unit that frip
+  manages: don't edit it here
 
 ## Plans
 
@@ -184,7 +186,7 @@ explicit instruction to use another branch. Keep working on it locally if
 you like, but rename it to the format above (`git branch -m <name>`) before
 the first push. `.claude/hooks/check-branch-name.sh` refuses a command that
 makes or pushes one, and the `blocked branches` ruleset in
-`terraform/github/` refuses it on GitHub.
+`infra/` refuses it on GitHub.
 
 **At session start**, if neither the task nor the user names a branch, ask the
 user which branch to work on before changing files (the session-start hook
@@ -295,6 +297,6 @@ for the bundled SQLite.
 - Hooks under `.claude/hooks/` (TDD, branch names); their tests run in
   `make test-hooks`
 - CI: the `PR title` workflow checks every PR title against Conventional Commits
-- GitHub settings in `terraform/github/`, applied by the `Terraform` workflow on merge to `main`: squash merges only, a protected
+- GitHub settings in `infra/`, applied by the `Terraform` workflow on merge to `main`: squash merges only, a protected
   `main`, no `claude/…` branches
 - All checks must pass before merge
