@@ -6,7 +6,6 @@
       "Bash(make qa)",
       "Bash(make build)",
       "Bash(make fmt)",
-      "Bash(make fmt-check)",
       "Bash(make lint)",
       "Bash(make lint-fix)",
       "Bash(make test)",

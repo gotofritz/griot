@@ -9,7 +9,9 @@
 ## Project Rules
 
 - Use `gh` for all GitHub operations
-- Use `make` for workflow discovery (`make help` lists every target); tasks live in `Makefile`
+- Use `make` for workflow discovery (`make help` lists every target); tasks live in
+  `Makefile`, and the targets shared with other repositories in `mk/common.mk`,
+  which frip manages: don't edit it here
 - Run commands from project root
 
 ## What griot is
