@@ -1,22 +1,22 @@
 # Developer tasks. Run `make` or `make help` to list them.
-#
-# A target shows up in `make help` when its rule line ends in `## description`.
-# Variables can be set on the command line, e.g. `make test ARGS="redact"`.
 
-.DEFAULT_GOAL := help
 SHELL := bash
 .SHELLFLAGS := -eu -o pipefail -c
 
+include mk/common.mk
+
+# Extra cargo test arguments, e.g. make test ARGS="redact"
 ARGS ?=
 
-.PHONY: help audit build fmt fmt-check lint lint-fix qa test test-hooks
+.PHONY: setup install audit build fmt lint lint-fix qa test
 
-help: ## List the available targets
-	@echo "Usage: make <target> [VAR=value]"
-	@echo
-	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+setup: ## Prepare a clone: download the locked dependencies
+	cargo fetch --locked
 
-audit: ## Check locked dependencies for known vulnerabilities (needs cargo-audit)
+install: ## Install the griot command from this clone
+	cargo install --locked --path crates/griot-cli
+
+audit: ## Check the locked dependencies for known vulnerabilities (needs cargo-audit)
 	cargo audit
 
 build: ## Build every crate
@@ -25,23 +25,15 @@ build: ## Build every crate
 fmt: ## Format the code
 	cargo fmt --all
 
-fmt-check: ## Fail if the code is not formatted
+lint: ## Check the formatting and run clippy, warnings are errors; changes no file
 	cargo fmt --all -- --check
-
-lint: ## Run clippy, warnings are errors
 	cargo clippy --workspace --all-targets -- -D warnings
 
-lint-fix: ## Apply clippy's automatic fixes
+lint-fix: ## Apply clippy's automatic fixes, then format
 	cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged -- -D warnings
+	cargo fmt --all
 
-# ARGS is a test-name filter, e.g. `make test ARGS="redact"`: no coverage, the fast loop.
-test: ## Run the tests; ARGS filters by test name
+test: ## Run the tests (narrow with ARGS="<name filter>")
 	cargo test --workspace $(ARGS)
 
-test-hooks: ## Run the regression tests for the Claude Code hooks in .claude/hooks (part of qa)
-	bash .claude/hooks/test-caveman-patterns.sh
-	bash .claude/hooks/test-ponytail.sh
-	bash .claude/hooks/test-check-tdd.sh
-	bash .claude/hooks/test-check-branch-name.sh
-
-qa: fmt-check lint test test-hooks ## Everything that must pass before a PR
+qa: lint test test-hooks ## Everything that must pass before a PR; changes no file
