@@ -13,8 +13,8 @@ repository.
 
 A prototype Rust command that records what you type in your terminal, asks an LLM what
 you were trying to do, and turns the summaries into blog-post seeds. No code yet: this
-is the target. The design of v1 is `docs/plans/001-griot-v1.md`; read the part about the
-issue you work on, not all of it.
+is the target. v1 is three changes in `openspec/changes/`, to build in this order:
+`record-commands`, `summarize-phases`, `write-seeds`. Read only the one you work on.
 
 ```
 bash tab ─ preexec/precmd ─► griot record ─► SQLite ◄─ griot summarize ─► LLM
@@ -64,6 +64,9 @@ section.
 - Synchronous, apart from the LLM's HTTP call and a socket listener.
 - Unit tests in `#[cfg(test)] mod tests` beside the code, integration tests in
   `crates/<crate>/tests/`. Redaction and segmentation take fixture strings and events.
+- A test names the scenario it covers in a comment above it, `<area>#<scenario>`, in lower
+  case with hyphens: `// @openspec secret-redaction#long-path`. Nothing checks it yet.
+- `docs/archive/` holds the plan from before OpenSpec. History only.
 - Building needs a C compiler, for the bundled SQLite.
 - frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and the workflows
   `pr-title.yml` and `terraform.yml`: don't edit them here. This repository's own make

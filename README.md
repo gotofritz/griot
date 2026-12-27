@@ -10,8 +10,8 @@ into a blog-post seed. A griot is a West African oral historian; this one
 remembers your terminal.
 
 > **Status: planning.** Nothing below is built yet. The design is in
-> [`docs/plans/001-griot-v1.md`](docs/plans/001-griot-v1.md) and the work is
-> tracked in [the issues](https://github.com/gotofritz/griot/issues).
+> [`openspec/changes/`](openspec/changes/), as three changes to build in order:
+> `record-commands`, `summarize-phases` and `write-seeds`.
 
 ## How it will work
 
@@ -32,7 +32,8 @@ bash tab ─ preexec/precmd ─► griot record ─► SQLite ◄─ griot summa
 - **Seed.** By hand, a phase's summaries become a blog-post seed.
 
 Planned commands: `project ignore`, `phase new`, `list`, `show`, `clear`,
-`summarize`, `seed`. The full list is in the plan.
+`summarize`, `seed`. The specs of the three changes
+describe them all.
 
 ## Development
 
