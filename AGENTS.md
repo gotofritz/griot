@@ -1,5 +1,9 @@
 # AGENTS.md
 
+@.agents/rules/common.md
+@.agents/rules/tdd.md
+@.agents/rules/openspec.md
+
 ## Read First
 
 - `README.md` — project overview
