@@ -13,3 +13,5 @@ synced:
     agents/ponytail: {version: 1, path: .agents/skills/ponytail/SKILL.md}
     agents/tdd: {version: 1, path: .agents/rules/tdd.md}
     agents/troglodyte: {version: 1, path: .agents/skills/troglodyte/SKILL.md}
+    agents/rust: {version: 1, path: .agents/rules/rust.md}
+    agents/cli: {version: 1, path: .agents/rules/cli.md}
