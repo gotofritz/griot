@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ponytail — Claude Code UserPromptSubmit hook (bash port of upstream's
-# ponytail-mode-tracker.js, shaped like caveman-mode-tracker.sh).
+# ponytail-mode-tracker.js, shaped like troglodyte-mode-tracker.sh).
 #
 # Reads {prompt, ...} JSON from stdin and:
 #   /ponytail [lite|full|ultra|off]   switch level (also @ponytail, $ponytail);
@@ -89,6 +89,6 @@ esac
 # --- per-turn reminder ------------------------------------------------------
 active=$(ponytail_read_flag 2>/dev/null || true)
 if [ -n "$active" ]; then
-    emit "PONYTAIL MODE ACTIVE ($active): the smallest complete change; reuse before writing; the failing test still comes first (AGENTS.md: TDD wins); end with what you skipped and any risk."
+    emit "PONYTAIL MODE ACTIVE ($active): the smallest complete change; reuse before writing; the failing test still comes first (the tdd skill wins); end with what you skipped and any risk."
 fi
 exit 0
