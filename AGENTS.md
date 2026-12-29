@@ -68,8 +68,5 @@ section.
   case with hyphens: `// @openspec secret-redaction#long-path`. Nothing checks it yet.
 - `docs/archive/` holds the plan from before OpenSpec. History only.
 - Building needs a C compiler, for the bundled SQLite.
-- frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and the workflows
-  `pr-title.yml` and `terraform.yml`: don't edit them here. This repository's own make
-  targets go in `Makefile`.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on
   GitHub. A PR that touches it gets a plan, and the merge to `main` applies it.
