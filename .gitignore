@@ -38,5 +38,3 @@ xcuserdata/
 # frip:end tooling/gitignore
 
 /target
-.claude/settings.local.json
-.DS_Store
