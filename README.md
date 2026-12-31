@@ -45,6 +45,8 @@ make help     # every target
 make qa       # formatting, clippy, tests, hook tests
 ```
 
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to report a problem or send a change.
+
 Work is test-first. Read [`AGENTS.md`](AGENTS.md) before changing anything: it
 has the workflow, the branch and commit rules, and the invariants that are easy
 to break.
