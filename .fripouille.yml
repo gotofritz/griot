@@ -4,7 +4,7 @@ components:
   infra: {}
 synced:
   .:
-    make/common: {version: 3, path: mk/common.mk}
+    make/common: {version: 4, path: mk/common.mk}
     github/settings: {version: 4, path: infra/modules/repository/main.tf}
     github/pr-title: {version: 2, path: .github/workflows/pr-title.yml}
     agents/common: {version: 6, path: .agents/rules/common.md}
